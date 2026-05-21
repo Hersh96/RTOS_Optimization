@@ -15,5 +15,6 @@ void uart_protocol_send(const MetricsFrame *f) {
         f->cpu_sensor, f->cpu_control, f->cpu_comms, f->cpu_logger, f->cpu_idle,
         (unsigned long)f->latency_us, (unsigned long)f->response_us,
         f->hwm_sensor, f->hwm_control, f->hwm_comms, f->hwm_logger);
-    HAL_UART_Transmit(&huart2, (uint8_t *)s_tx_buf, (uint16_t)len, HAL_MAX_DELAY);
+    if (len <= 0 || len >= (int)sizeof(s_tx_buf)) return;
+    HAL_UART_Transmit(&huart2, (uint8_t *)s_tx_buf, (uint16_t)len, 50);
 }

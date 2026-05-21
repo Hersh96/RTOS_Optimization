@@ -24,6 +24,7 @@ void ControlTask(void *argument) {
     uint32_t sensor_value;
     for (;;) {
         if (xQueueReceive(xSensorQueue, &sensor_value, portMAX_DELAY) == pdTRUE) {
+            // 32-bit write on Cortex-M4 is atomic; data race with LoggerTask is accepted simplification
             g_response_us = metrics_cycles_to_us(metrics_get_cycles() - g_send_cycles);
             xSemaphoreTake(xSharedMutex, portMAX_DELAY);
             float output = mock_pid(500.0f, (float)sensor_value);

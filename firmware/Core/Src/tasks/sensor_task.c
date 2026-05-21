@@ -14,6 +14,7 @@ static uint32_t simulate_adc(void) {
 
 void SensorTask(void *argument) {
     (void)argument;
+    srand((unsigned int)xTaskGetTickCount());
     uint32_t value;
     for (;;) {
         value = simulate_adc();

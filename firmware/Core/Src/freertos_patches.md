@@ -31,10 +31,10 @@ configASSERT(xSharedMutex != NULL);
 ## USER CODE BEGIN RTOS_THREADS
 
 ```c
-xTaskCreate(SensorTask,  "Sensor",  256, NULL, 3, NULL);
-xTaskCreate(ControlTask, "Control", 256, NULL, 3, NULL);
-xTaskCreate(CommsTask,   "Comms",   256, NULL, 2, NULL);
-xTaskCreate(LoggerTask,  "Logger",  512, NULL, 1, NULL);
+xTaskCreate(SensorTask,  "Sensor",  256, NULL, 2, NULL);  // medium — can preempt CommsTask
+xTaskCreate(ControlTask, "Control", 256, NULL, 3, NULL);  // high — blocked by mutex inversion
+xTaskCreate(CommsTask,   "Comms",   256, NULL, 1, NULL);  // low — holds mutex too long
+xTaskCreate(LoggerTask,  "Logger",  512, NULL, 1, NULL);  // lowest
 ```
 
 ## USER CODE BEGIN Application

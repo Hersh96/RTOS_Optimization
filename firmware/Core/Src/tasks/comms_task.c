@@ -7,6 +7,13 @@
 
 void CommsTask(void *argument) {
     (void)argument;
+    // Priority inversion scenario:
+    // This LOW-priority task (priority 1) holds xSharedMutex.
+    // ControlTask (priority 3) blocks waiting for this mutex.
+    // SensorTask (priority 2) can preempt this task while it holds the mutex,
+    // causing ControlTask to wait even longer — classic priority inversion.
+    // FreeRTOS mutex priority inheritance elevates this task to priority 3
+    // when ControlTask blocks, which is the MODE_AFTER fix mechanism.
     for (;;) {
         if (g_mode == MODE_BEFORE) {
             // BUG: slow work happens inside the mutex (starves ControlTask)
