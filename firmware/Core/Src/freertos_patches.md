@@ -7,6 +7,10 @@ After CubeMX generates `Core/Src/freertos.c`, add the following code to the indi
 ```c
 #include "shared_state.h"
 #include "tasks/idle_monitor.h"
+#include "tasks/sensor_task.h"
+#include "tasks/control_task.h"
+#include "tasks/comms_task.h"
+#include "tasks/logger_task.h"
 
 volatile OptMode   g_mode        = MODE_BEFORE;
 QueueHandle_t      xSensorQueue  = NULL;
@@ -27,11 +31,6 @@ configASSERT(xSharedMutex != NULL);
 ## USER CODE BEGIN RTOS_THREADS
 
 ```c
-#include "tasks/sensor_task.h"
-#include "tasks/control_task.h"
-#include "tasks/comms_task.h"
-#include "tasks/logger_task.h"
-
 xTaskCreate(SensorTask,  "Sensor",  256, NULL, 3, NULL);
 xTaskCreate(ControlTask, "Control", 256, NULL, 3, NULL);
 xTaskCreate(CommsTask,   "Comms",   256, NULL, 2, NULL);
