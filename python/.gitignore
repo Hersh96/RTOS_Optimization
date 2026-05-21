@@ -1,0 +1,4 @@
+data/
+charts/
+__pycache__/
+*.pyc
