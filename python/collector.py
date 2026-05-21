@@ -54,8 +54,10 @@ def main(port: str):
                 phase = row['phase']
                 if phase in writers:
                     writers[phase].writerow(row)
-                frames += 1
-                print(f"\r{frames} frames  phase={phase}  response_us={row['response_us']}   ", end='')
+                    frames += 1
+                    print(f"\r{frames} frames  phase={phase}  response_us={row['response_us']}   ", end='')
+                else:
+                    print(f"\nWARN: unknown phase {phase!r}, skipping.", flush=True)
     except KeyboardInterrupt:
         print(f"\nDone. {frames} frames collected.")
     finally:

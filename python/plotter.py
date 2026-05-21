@@ -81,17 +81,17 @@ def chart_latency_histogram(before_rows, after_rows, out_path):
 def chart_stack_watermarks(before_rows, allocated_words, out_path):
     tasks  = ['sensor', 'control', 'comms', 'logger']
     labels = [t.capitalize() for t in tasks]
-    alloc  = [w * 4 for w in allocated_words]
+    alloc  = [w * 4 for w in allocated_words]   # words → bytes
     means  = compute_stack_means(before_rows)
-    peak   = [means[t] for t in tasks]
-    used   = [alloc[i] - peak[i] for i in range(len(tasks))]
-    x = range(len(tasks))
+    # hwm is minimum free bytes; peak used = allocated - free
+    peak_used = [alloc[i] - means[tasks[i]] for i in range(len(tasks))]
+    x = list(range(len(tasks)))
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(x, alloc, label='Allocated', color='#9E9E9E', alpha=0.5)
-    ax.bar(x, used,  label='Peak Used', color=BLUE, alpha=0.9)
+    ax.bar(x, alloc,     label='Allocated',  color='#9E9E9E', alpha=0.7, zorder=1)
+    ax.bar(x, peak_used, label='Peak Used',  color=BLUE,      alpha=0.9, zorder=2)
     ax.set_title('Task Stack Usage — Allocated vs Peak Used (Before Right-Sizing)')
     ax.set_ylabel('Bytes')
-    ax.set_xticks(list(x))
+    ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.legend()
     fig.tight_layout()
@@ -109,6 +109,9 @@ def main():
     before_rows = load_csv(before_path)
     after_rows  = load_csv(after_path)
     print(f"Loaded {len(before_rows)} before rows, {len(after_rows)} after rows.")
+    if not before_rows or not after_rows:
+        print("ERROR: one or both CSVs is empty — collect more data and re-run.")
+        return
 
     # Update allocated_words after Task 14 right-sizing (sensor, control, comms, logger)
     allocated_words = [256, 256, 256, 512]
